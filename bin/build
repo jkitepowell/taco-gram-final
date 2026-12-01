@@ -1,7 +1,7 @@
-#!/usr/bin/env ruby
+!/usr/bin/env ruby
 # Builds one ticket, from the issue to a pull request.
-#
-#   bin/build 1
+
+bin/build 1
 #
 # 1. reads issue #1 from GitHub
 # 2. starts a new branch

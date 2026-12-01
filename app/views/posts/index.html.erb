@@ -11,6 +11,7 @@
     <% end %>
     <img src="<%= post["image"] %>" width="400">
     <p><%= post["body"] %></p>
+    <p><small><time datetime="<%= post["created_at"].iso8601 %>"><%= post["created_at"].strftime("%B %-d, %Y") %></time></small></p>
     <% likes = Like.where({ "post_id" => post["id"] }) %>
     <p><small><%= pluralize(likes.count, "like") %></small></p>
     <% if @current_user %>

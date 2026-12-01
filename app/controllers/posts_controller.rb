@@ -4,8 +4,8 @@ class PostsController < ApplicationController
   before_action(:require_login, { :only => ["new", "create", "destroy"] })
 
   def index
-    # find all Post rows
-    @posts = Post.all
+    # find all Post rows, newest first
+    @posts = Post.order({ "created_at" => "desc", "id" => "desc" })
     if params["format"] == "json"
       # the same rows, as data instead of a page: /posts.json
       # The feed is already public, so any other site or app may read it too.

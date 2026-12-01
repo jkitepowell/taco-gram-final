@@ -2,6 +2,38 @@ require "test_helper"
 
 class PostsPageTest < ActionDispatch::IntegrationTest
 
+  test "The feed at /posts lists the posts newest first." do
+    Post.create!({ "body" => "Newest taco", "created_at" => Time.utc(2026, 12, 3) })
+    Post.create!({ "body" => "Oldest taco", "created_at" => Time.utc(2026, 12, 1) })
+    Post.create!({ "body" => "Middle taco", "created_at" => Time.utc(2026, 12, 2) })
+
+    get("/posts")
+
+    assert_response(:success)
+    assert_equal(["Newest taco", "Middle taco", "Oldest taco"], css_select(".post img + p").map(&:text))
+  end
+
+  test 'Each post on the feed shows the date it was posted, written like "December 1, 2026".' do
+    Post.create!({ "body" => "December taco", "created_at" => Time.utc(2026, 12, 1) })
+    Post.create!({ "body" => "November taco", "created_at" => Time.utc(2026, 11, 30) })
+
+    get("/posts")
+
+    assert_response(:success)
+    assert_equal(["December 1, 2026", "November 30, 2026"], css_select(".post time").map(&:text))
+  end
+
+  test "The posts at /posts.json come newest first too." do
+    newest = Post.create!({ "body" => "Newest taco", "created_at" => Time.utc(2026, 12, 3) })
+    oldest = Post.create!({ "body" => "Oldest taco", "created_at" => Time.utc(2026, 12, 1) })
+    middle = Post.create!({ "body" => "Middle taco", "created_at" => Time.utc(2026, 12, 2) })
+
+    get("/posts.json")
+
+    assert_response(:success)
+    assert_equal([newest["id"], middle["id"], oldest["id"]], response.parsed_body.map { |post| post["id"] })
+  end
+
   test "The feed at /posts still shows every post to a visitor who is not logged in." do
     first_post = Post.new
     first_post["author"] = "Pat"
